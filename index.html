@@ -1,22 +1,79 @@
-Road to data analyst
-Loading your progress…
-
-Your next step
-…
-
-Hours per week
-
-
-Log study time
-Undo last
-
-This week
-	•	
-Excel resources
-	•	Microsoft 365 Excel 2026 Beginner: free lessons with practice workbooks (free account needed)
-	•	Excel for Data Analytics, Analyst Builder: guided projects for the later Excel steps
-Schedule
-	•	
-Steps
-
-
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Data analyst tracker</title>
+<meta name="claude:search" content="A study tracker for becoming a data analyst from scratch. Tick off steps in spreadsheets, SQL, charts, statistics, Python, portfolio and job search, log study hours and see an estimated finish date. Also a data analyst roadmap or checklist.">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef2f4;--card:#fff;--ink:#12303a;--mute:#546a72;--line:#cfdade;--bar:#0f7c83;--next:#ffd66b;--onnext:#2b2200;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0d1d23;--card:#152a32;--ink:#e4eff2;--mute:#9ab1b9;--line:#2c454f;--bar:#45bfc4}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0d1d23;--card:#152a32;--ink:#e4eff2;--mute:#9ab1b9;--line:#2c454f;--bar:#45bfc4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 'IBM Plex Sans',system-ui,sans-serif}
+main{max-width:620px;margin:auto;padding:20px 16px 40px}h1{font-size:1.7rem;margin:0 0 4px}p{margin:4px 0;color:var(--mute)}
+.next{background:var(--next);color:var(--onnext);border-radius:14px;padding:16px;margin:16px 0}.next p{color:inherit}.next strong{display:block;font-size:1.15rem}
+button,input,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+button{cursor:pointer}input{width:90px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:8px 0;padding:12px}
+summary{cursor:pointer;font-weight:500}summary span{float:right;color:var(--mute);font-weight:400}
+.bar{height:8px;background:var(--line);border-radius:4px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--bar)}
+label{display:flex;gap:10px;padding:9px 0;align-items:flex-start}label input{width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:var(--bar)}
+:focus-visible{outline:3px solid var(--bar);outline-offset:2px}
+h2{font-size:1.15rem;margin:22px 0 6px}ul{padding-left:20px;margin:0}a{color:var(--bar)}.how{margin:0 0 8px 30px;font-size:.9rem}
+</style></head><body><main>
+<h1>Road to data analyst</h1><p id="sum">Loading your progress…</p>
+<div class="bar"><i id="all" style="width:0"></i></div>
+<div class="next"><p>Your next step</p><strong id="next">…</strong><p id="why"></p></div>
+<div class="row"><label for="pace" style="padding:0">Hours per week</label><select id="pace"></select></div>
+<div class="row"><input id="hrs" type="number" min="0.5" max="24" step="0.5" placeholder="Hours" aria-label="Hours studied"><button id="log">Log study time</button><button id="undo">Undo last</button></div>
+<p id="logged"></p><h2>This week</h2><ul id="week"></ul><h2>Excel resources</h2><ul><li><a href="https://online.amazingelearning.com/courses/excel-2026-beginner/" target="_blank" rel="noopener">Microsoft 365 Excel 2026 Beginner</a>: free lessons with practice workbooks (free account needed)</li><li><a href="https://analystbuilder.com/courses/excel-for-data-analytics" target="_blank" rel="noopener">Excel for Data Analytics, Analyst Builder</a>: guided projects for the later Excel steps</li></ul><h2>Schedule</h2><ul id="plan"></ul><h2>Steps</h2><div id="stages"></div><p id="status" role="status"></p>
+</main><script>
+const S=[
+["Excel",40,["Learn Excel basics: cells, formatting, SUM and AVERAGE","Sort, filter and clean a messy table","Use IF, SUMIFS and XLOOKUP","Summarise data with pivot tables","Build a one-page report with charts"]],
+["SQL",60,["Query with SELECT, WHERE and ORDER BY","Aggregate with GROUP BY and HAVING","Combine tables with joins","Write subqueries, CTEs and window functions","Answer 5 business questions on a public dataset"]],
+["Charts and dashboards",45,["Pick Power BI or Tableau","Connect and model data","Build an interactive dashboard","Rewrite one chart so its point is obvious"]],
+["Statistics",35,["Explain mean, median, spread and outliers","Understand sampling and confidence intervals","Run and interpret an A/B test","Tell correlation from cause"]],
+["Python",50,["Learn variables, loops and functions","Load and clean data with pandas","Chart data with matplotlib or seaborn","Finish one analysis in a notebook"]],
+["Portfolio",45,["Publish a SQL project","Publish a dashboard project","Publish an end-to-end cleaning and analysis project","Write a short summary of findings for each"]],
+["Job search",35,["Tailor your resume to analyst roles","Update LinkedIn with project links","Practise SQL and case interview questions","Talk to 3 working analysts","Apply to 5 suitable roles a week"]]];
+const H=[["Enter a small table, format it, then use SUM and AVERAGE.", "Log a week of spending and total it."], ["Make the data a table, then fix blanks, duplicates and text spacing with TRIM.", "Clean a messy list of 50 contacts."], ["Write one formula at a time and check it by hand.", "Total sales by region with SUMIFS and match prices with XLOOKUP."], ["Insert a pivot table, drag a category to Rows and a number to Values.", "Find the top 3 products by month."], ["Start with the question, then add 2 or 3 charts and one sentence of findings.", "Make a one-page monthly sales report."], ["Install SQLite with DB Browser and load a CSV.", "Find all orders over 100, newest first."], ["Group by a category; filter the groups with HAVING.", "List customers with more than 3 orders."], ["Start with INNER JOIN, then LEFT JOIN, and check row counts.", "Find customers who never ordered."], ["Build a CTE first, then add a window function such as RANK.", "Rank products by sales in each region."], ["Write each question in plain words before the query.", "Answer 5 questions and save the queries."], ["Check which one local job ads ask for more.", "Read 10 ads and tally both."], ["Load two tables and link them on a shared ID.", "Connect sales to products."], ["Put key numbers on top and filters at the side.", "Build a sales dashboard with one filter."], ["Use a sorted bar chart, a clear title and little color.", "Redo a pie chart and compare."], ["Calculate each in Excel and compare mean with median.", "Add one extreme value and note what changes."], ["Sample a large column several times and compare averages.", "Estimate an average from 30 rows."], ["Set the question and measure before looking at results.", "Compare two made-up signup rates."], ["Look for a third factor that could drive both.", "Write 3 examples of misleading correlations."], ["Use a browser notebook and type every example yourself.", "Write a function that totals a list."], ["Use read_csv, info, isna and groupby.", "Redo your Excel cleaning in pandas."], ["Label axes and title each chart with the finding.", "Make a bar chart and a histogram."], ["Order it as question, data, cleaning, analysis, answer.", "Answer one question about a public dataset."], ["Share queries with a README on GitHub.", "Publish your 5 SQL answers."], ["Add screenshots and who the dashboard is for.", "Publish your sales dashboard."], ["Show the raw data, your cleaning steps and the result.", "Pick a topic you know well."], ["Lead with the finding, then the action you suggest.", "Write 3 sentences per project."], ["Match the ad’s wording where it is true for you.", "Rewrite 3 bullets with results."], ["Add a headline and feature your projects.", "Post one project."], ["Say your reasoning aloud as you solve.", "Answer 3 questions against a timer."], ["Ask short, specific questions and respect their time.", "Send 2 requests."], ["Keep a list with dates and follow-ups.", "Apply to the first 5."]];
+let n0=0;
+const sid=(i,j)=>i?i+"-"+j:j?"0-"+(j-1):"0-basics";
+const TOTAL=S.reduce((a,s)=>a+s[1],0),$=id=>document.getElementById(id);
+let st={done:{},logs:[],pace:7},ref=null,ready=false,chain=Promise.resolve();
+const KEY="da-tracker";
+for(let i=5;i<=10;i++)$("pace").add(new Option(i,i));
+const cards=S.map((s,i)=>{const d=document.createElement("details");
+d.innerHTML=`<summary>${i+1}. ${s[0]}<span></span></summary><div class="bar"><i></i></div>`;
+s[2].forEach((t,j)=>{const l=document.createElement("label"),c=document.createElement("input");c.type="checkbox";c.id=sid(i,j);
+c.onchange=()=>{st.done[c.id]=c.checked;save()};l.append(c,t);d.append(l);const h=H[n0++],m=document.createElement("p");m.className="how";m.textContent="How: "+h[0]+" Practice: "+h[1];d.append(m)});$("stages").append(d);d.open=!i;return d});
+function render(){
+let earned=0,n=0,count=0,next=null;
+S.forEach((s,i)=>{let k=0;s[2].forEach((t,j)=>{const on=!!st.done[sid(i,j)];$(sid(i,j)).checked=on;if(on)k++;else if(!next)next=[t,s[0]]});
+earned+=s[1]*k/s[2].length;n+=k;count+=s[2].length;
+cards[i].querySelector("span").textContent=k+"/"+s[2].length;cards[i].querySelector(".bar i").style.width=100*k/s[2].length+"%"});
+const left=TOTAL-earned,weeks=Math.ceil(left/st.pace),end=new Date(Date.now()+weeks*6048e5);
+$("sum").textContent=n+" of "+count+" steps done. "+(next?"About "+weeks+" weeks left, around "+end.toLocaleDateString("en",{month:"long",year:"numeric"})+".":"Roadmap complete.");
+$("all").style.width=100*n/count+"%";
+$("next").textContent=next?next[0]:"Keep applying and interviewing";$("why").textContent=next?"Stage: "+next[1]:"";
+$("pace").value=st.pace;
+const todo=[];S.forEach((x,i)=>x[2].forEach((t,j)=>{if(!st.done[sid(i,j)])todo.push(t)}));
+const li=(id,a)=>$(id).replaceChildren(...a.map(t=>Object.assign(document.createElement("li"),{textContent:t})));
+li("week",todo.length?[(st.pace*.4).toFixed(1)+" h learn: "+todo[0],(st.pace*.5).toFixed(1)+" h practice it"+(todo[1]?", then preview: "+todo[1]:""),(st.pace*.1).toFixed(1)+" h review your notes and log your hours"]:["Apply, follow up and practise interviews"]);
+let acc=0;li("plan",S.flatMap((x,i)=>{const r=x[1]*(1-x[2].filter((t,j)=>st.done[sid(i,j)]).length/x[2].length);if(!r)return[];const a=Math.floor(acc/st.pace)+1;acc+=r;return[x[0]+": weeks "+a+"–"+Math.ceil(acc/st.pace)]}));
+const week=st.logs.filter(l=>Date.now()-l.t<6048e5).reduce((a,l)=>a+l.h,0),tot=st.logs.reduce((a,l)=>a+l.h,0);
+$("logged").textContent=week+" of "+st.pace+" hours in the last 7 days. "+tot+" hours in total.";
+document.querySelectorAll("input,select,button").forEach(e=>e.disabled=!ready)}
+function save(){render();const copy=JSON.parse(JSON.stringify(st));
+if(ref){chain=chain.then(()=>ref.set(copy)).then(()=>$("status").textContent="Saved.").catch(()=>$("status").textContent="Couldn’t save that change. Try it again.")}
+else{try{localStorage.setItem(KEY,JSON.stringify(copy));$("status").textContent="Saved on this device."}catch(e){$("status").textContent="This view can’t save progress."}}}
+$("pace").onchange=e=>{st.pace=+e.target.value;save()};
+$("log").onclick=()=>{const h=+$("hrs").value;if(!(h>0&&h<=24)){$("status").textContent="Enter hours between 0.5 and 24.";return}st.logs.push({t:Date.now(),h});$("hrs").value="";save()};
+$("undo").onclick=()=>{if(st.logs.pop())save()};
+const use=d=>{if(d)st={done:d.done||{},logs:[...(d.logs||[])],pace:d.pace||7}};
+(async()=>{render();
+try{const db=window.claude&&await claude.use("db"),user=db&&await claude.use("user");
+if(db&&user){const r=db.doc("data/users/"+await user.id()+"/progress"),snap=await r.get();if(snap.exists)use(JSON.parse(JSON.stringify(snap.data())));ref=r}
+else{try{use(JSON.parse(localStorage.getItem(KEY)))}catch(e){}}
+ready=true;render()}
+catch(e){$("sum").textContent="Your saved progress didn’t load. Reload the page to try again."}})();
+</script></body></html>
